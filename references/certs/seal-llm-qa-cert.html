@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 검수 성적서 SEAL-seal-llm-qa-20260729-2159-run-1</title>
+<style>
+  :root { --ink:#1a1a1a; --sub:#555; --line:#d8d8d8; --ok:#0a7d33; --bad:#b3261e; --box:#f6f6f4; }
+  * { box-sizing: border-box; }
+  body { font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; color: var(--ink);
+         max-width: 820px; margin: 0 auto; padding: 32px 24px; line-height: 1.55; }
+  h1 { font-size: 1.45rem; margin: 0 0 2px; }
+  h2 { font-size: 1.02rem; margin: 26px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .sub { color: var(--sub); font-size: .86rem; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78rem; word-break: break-all; }
+  .story { background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 18px 0; }
+  .grade { display: inline-block; border: 1.5px solid var(--ink); border-radius: 6px; padding: 3px 10px; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: .86rem; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .steps li { margin: 4px 0; }
+  .pass { color: var(--ok); font-weight: 700; }
+  .fail { color: var(--bad); font-weight: 700; }
+  .pending { color: var(--sub); }
+  button { font: inherit; padding: 8px 16px; border: 1px solid var(--ink); border-radius: 6px;
+           background: var(--ink); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .limits li { font-size: .84rem; color: var(--sub); margin: 3px 0; }
+  
+  @media print { button, #verify-hint { display: none; } body { padding: 0; } }
+</style>
+</head>
+<body>
+
+<h1>AI 검수 성적서 <span class="sub">Certificate of AI Acceptance</span></h1>
+<div class="sub">SEAL-seal-llm-qa-20260729-2159-run-1 · 세션 seal-llm-qa-20260729-2159 · SEAL Protocol v0.1</div>
+
+<div class="story">
+  <strong>이 성적서는 스스로 검증됩니다.</strong>
+  모든 수치는 아래에 내장된 증거 사슬에서 재계산 가능하며, 시험 데이터가
+  모델 봉인 <em>이후에만</em> 개봉되었음이 RFC 3161 타임스탬프로 증명됩니다.
+  정답 라벨은 심사관 서버를 떠난 적이 없고, 메트릭은 서버가 계산했습니다.
+  <div class="sub" style="margin-top:8px">
+    <b>발급자를 신뢰하지 않아도 성립합니다.</b> 승인 서명은 세션 개설 시 원장에
+    고정된 승인권자 본인의 키로 이뤄지며, 발급자는 그 키를 갖고 있지 않습니다 —
+    발급자 단독으로는 이 문서를 만들 수 없습니다. 시각 증명은 제3자 TSA가
+    발행했습니다. <b>원장 대조는 선택 사항이고, 심사관 서버가 사라져도 위
+    검증은 그대로 성립합니다.</b>
+  </div>
+  <div style="margin-top:10px">
+    <button id="verify-btn" onclick="runVerify()">이 브라우저에서 지금 검증</button>
+    <span id="verify-hint" class="sub"> — 네트워크 없이 이 파일만으로 실행됩니다</span>
+  </div>
+  <ol class="steps" id="steps" style="display:none">
+    <li id="s1"><span class="pending">…</span> 발급자 서명 (Ed25519)</li>
+    <li id="s2"><span class="pending">…</span> 승인권자 서명 · 세션 고정 키 일치</li>
+    <li id="s3"><span class="pending">…</span> 증거 체인 재계산 (sha256 × 전 이벤트)</li>
+    <li id="s4"><span class="pending">…</span> RFC 3161 토큰 — CLI 검증 항목 (seal verify)</li>
+    <li id="s5"><span class="pending">…</span> 봉인→개봉 순서 불변식</li>
+    <li id="s6"><span class="pending">…</span> 등급 재판정 (커버리지 → 등급)</li>
+    
+  </ol>
+</div>
+
+<h2>판정 요약</h2>
+<table>
+  
+  <tr><th>판정</th><td><span class="grade" style="font-size:1.05rem;border-color:var(--ok);color:var(--ok)">
+      합 격</span>
+      <span class="sub"> 계약 기준: abstention_rate/v1 &lt;=0.10 numeric_match/v1 &gt;=0.90 (세션 개설 시 고정)</span></td></tr>
+  
+  <tr><th>보증 수준</th><td><span class="grade">Ledger-Born Model Verified (Level A)</span>
+      <span class="sub"> 실행 환경 E1</span>
+      <div class="sub">예측 파일은 <b>신청자 스크립트</b>가 직접 작성했습니다.</div>
+      <div class="sub">추론은 <b>신청자 하드웨어</b>에서 실행됐습니다 (라벨 미공개 · 채점은 심사관 서버).
+      모델이 시험 상황을 감지해 평소와 다르게 행동하는 것은 이 수준에서 배제되지 않습니다 —
+      배제하려면 심사관 실행(E2)이 필요하며 현재 제공하지 않습니다.</div></td></tr>
+  <tr><th>측정 결과</th><td><b>abstention_rate/v1</b> = 0.0000 <b>numeric_match/v1</b> = 0.9846 
+      <span class="sub">(심사관 서버 계산)</span></td></tr>
+  
+  <tr><th>시험 방법</th><td>
+      <div><b>표본 하나</b> — 문항 1개 (지문 없이 독립된 문항)</div>
+      <div><b>라벨</b> — 수치 정답 하나. 유리수로 정확히 파싱해 비교 — 자릿점·후행 0은 표기 변형으로 같게 본다</div>
+      <div><b>제출한 값</b> — 모델이 낸 수치 답. 답하지 않기로 했으면 __abstain__</div>
+      <div class="sub">3회차. 지표와 합격선은 1·2회차와 동일하게 유지했다 — 바뀐 것은 응시 모델뿐이다(claude-haiku-4-5 → claude-sonnet-5). 결과를 짐작하고 합격선을 내리는 것은 이 프로토콜이 막으려는 것이므로 기준은 손대지 않았다. 문항 297건은 새로 생성했고 앞선 세 세트(1회차 300, 2회차 300, 리허설 40)와 지문·본문 모두 겹치지 않는다. 2회차에서 모호성 탐침을 본시험 문항으로 돌린 실수가 있어 그 문항 집합은 폐기했다. 문항 출처: authored. 응시 대상은 claude-sonnet-5 &#43; 고정 프롬프트 &#43; 학습분할 few-shot의 묶음. 디코딩 온도는 CLI 기본값이라 고정하지 못했다 — 이 숫자는 정확히 재현되지 않는다.</div>
+      <span class="sub">세션 개설 시 고정 · 지문 <span class="mono">sha256:b6a263689d4b37fb2a6fbd29843352a5e48fc78d5ce96d5558de4a9b86a9ee41</span></span></td></tr>
+  
+  
+  <tr><th>유효기간</th><td>미선언
+      <span class="sub">— 이 성적서는 만료되지 않지만, 시험 이후 현장이 변했다면 결과는
+      더 이상 그 현장을 설명하지 않습니다. 경과일은 프로젝트 배지·콘솔에서 확인하십시오.</span></td></tr>
+  
+  <tr><th>발급 관계</th><td>자체 검수
+      (신청자 = 발급자 — 자기 인증 상한은 Level A)</td></tr>
+  <tr><th>시험셋 이력</th><td>본 검수에서 <b>최초 개봉</b> · 전역 개봉 1회 ·
+      봉인 후보 1건</td></tr>
+  <tr><th>누적 응시</th><td>데이터 풀 <span class="mono">seal-llm-qa</span>에서
+      <b>3번째</b> 개봉
+      <span class="sub">(시험지를 새로 출제해도 누적됩니다 ·
+      풀 선언자가 신청자와 같으므로 이 집계는 자기 신고입니다)</span></td></tr>
+  <tr><th>시험 표본 지정</th><td>해시 배정 (심사관 커밋 seed, split/v1)
+      <span class="sub">· 분할의 통계적 타당성은 보증 대상이 아닙니다</span></td></tr>
+  
+  <tr><th>모델 지문</th><td class="mono">sha256:97381a8036e2d6c436b99da7275f3eea6f920bf78016966cb443547468fc949d</td></tr>
+  <tr><th>시험셋 지문</th><td class="mono">sha256:644699a0d423664d38944dfce008e2443d3596195c6212549693d2e2efc3ca40</td></tr>
+  <tr><th>승인</th><td>사람 승인권자 서명 (key b361a822518f1eb4,
+      세션 개설 시 고정) · 발급자 key b281d3767e970a6d</td></tr>
+</table>
+
+<h2>증거 사슬</h2>
+<table>
+  <tr><th>#</th><th>이벤트</th><th>entry_hash</th></tr>
+  
+  <tr><td>75</td><td>SESSION_OPENED</td><td class="mono">sha256:21246b313180588a457c3016ad0c44878a9dd2ee7060b3cd502d4cde235c6448</td></tr>
+  
+  <tr><td>76</td><td>SAMPLES_COMMITTED</td><td class="mono">sha256:f0c3afe6296dc1604bd79cda9eba80a70f419b50b6d277e61a91cea25bb89e0e</td></tr>
+  
+  <tr><td>77</td><td>RELEASE_REGISTERED</td><td class="mono">sha256:185a7f20fed0735360e1dc9a6d75b77031fe9f17c35ffeb7d2985d7e2bf6e67f</td></tr>
+  
+  <tr><td>78</td><td>ESCROW_LOCKED</td><td class="mono">sha256:adc705f9a9ae391a6951c9755009576e2662d1a5fbef02dcc15a916a2e46011b</td></tr>
+  
+  <tr><td>79</td><td>RUN_STARTED</td><td class="mono">sha256:4c8ffa40e24ec4d8e6a6e16bc04cbb55c36261619c5ce4a65eaab243deff8b15</td></tr>
+  
+  <tr><td>80</td><td>TRAIN_PULLED</td><td class="mono">sha256:ab77c8973940dbe741e7ea2090c309f0ecc09d09de637ea95871b9b7bdad7d26</td></tr>
+  
+  <tr><td>81</td><td>MODEL_SEALED</td><td class="mono">sha256:9de4618e19524ce43bc6892123324a6f38b6922ce5f23518deaa2e2862a8c19b</td></tr>
+  
+  <tr><td>82</td><td>TEST_REVEALED</td><td class="mono">sha256:b1da641cbb00434f1f0a5b9881e586db26972a33b9147a1c2e596b66e124d387</td></tr>
+  
+  <tr><td>83</td><td>PREDICTIONS_SUBMITTED</td><td class="mono">sha256:133eee09ab86bc7b19996d3297777692c3cff56a180b1f04e5713fdec3f84b0d</td></tr>
+  
+  <tr><td>84</td><td>EVAL_SCORED</td><td class="mono">sha256:6bd9ba1d4410e7e2ebcbcc96069221a6057fe228dc9c8298ae416d625db1bb0f</td></tr>
+  
+  <tr><td>85</td><td>GRADE_DECIDED</td><td class="mono">sha256:5cd9eced3908a318cf4a00b45f78da6c1fcd59b68b58a28751e9b46eb8577f95</td></tr>
+  
+  <tr><td>86</td><td>APPROVED</td><td class="mono">sha256:0831b767ba7557c0acadc523ddf9326065e0a6446bdcbbd4269607a5dca8476f</td></tr>
+  
+</table>
+<p class="sub">타임스탬프 앵커:
+ seq 76 ← http://timestamp.digicert.com · seq 81 ← http://timestamp.digicert.com · seq 82 ← http://timestamp.digicert.com ·
+토큰 원문은 내장 JSON에 포함.</p>
+
+<h2>보증하지 않는 것</h2>
+<ul class="limits">
+<li>applicant-controlled execution (E0/E1) evidence is tamper-evident, not tamper-proof</li><li>evaluation-aware model behavior cannot be fully excluded on applicant hardware</li><li>contamination checks cover declared lineage and exact content hashes only</li><li>this certificate is bound to one holdout; reuse of a revealed holdout voids its claims</li><li>operator=applicant sessions are time-anchored self-attestations, not independent issuance</li><li>cumulative exam counts are aggregated by a declared data pool; where the pool declarer is the applicant, that aggregate is self-reported</li><li>the statistical validity of the split (leakage, stratification, temporal ordering) is not assured — what is assured is the declarer, the time, and the immutability of the declared split</li>
+</ul>
+
+<h2>독립 재검증 방법</h2>
+<p class="sub"><b>① 파일만으로 (서버 불필요 — 이것이 본 검증입니다)</b><br>
+이 파일의 내장 JSON을 추출해 <span class="mono">seal verify cert.json</span> 실행 — 6단계 전부
+(발급자 서명 · 승인 서명 · 해시 사슬 · 제3자 시각 증명 · 순서 불변식 · 등급 재판정).
+네트워크가 없어도, 심사관 서버가 없어져도 통과합니다. 위 버튼은 같은 검증을 브라우저에서
+하되 TSA 단계(4)만 CLI에 맡깁니다.</p>
+<p class="sub"><b>② 원장 대조 (선택 — 발급 이후 원장이 바뀌지 않았는지 추가 확인)</b><br>
+세션 스코프 대조 토큰으로 제공됩니다.
+이 단계가 실패하거나 서버에 닿지 못해도 ①의 결론은 달라지지 않습니다.</p>
+<p class="sub"><b>이 파일을 보관하십시오.</b> 배지·웹 화면은 편의이고, 증거는 이 파일입니다.</p>
+
+
+
+<script id="cert-data" type="application/json">{"core":{"approval":{"approver_key_id":"b361a822518f1eb4","approver_pubkey_b64":"HtCijjIauTmzgr+BIFgf3/FnSslqxfVM9908gbsuVTk=","signature":"-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgHtCijjIauTmzgr+BIFgf3/FnSs\nlqxfVM9908gbsuVTkAAAANc2VhbC1hcHByb3ZhbAAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\nc2gtZWQyNTUxOQAAAECNdrc6iUzF0pIl6lyNJH5W9yRUD0eEA34TRqkIKxyVUY5i+8CNB2\nSd/m3A3H2+wgCk7yIT7lGfNBVo0KhSKMsC\n-----END SSH SIGNATURE-----\n"},"cert_id":"SEAL-seal-llm-qa-20260729-2159-run-1","cert_version":"seal-cert/v0.1","claim":{"agreement":{"agreed":false,"exam_method_hash":""},"criteria":{"abstention_rate/v1":"<=0.10","numeric_match/v1":">=0.90"},"dataset":{"first_reveal":true,"manifest_hash":"sha256:644699a0d423664d38944dfce008e2443d3596195c6212549693d2e2efc3ca40"},"exam_kind":"final","exam_method":{"declared":true,"hash":"sha256:b6a263689d4b37fb2a6fbd29843352a5e48fc78d5ce96d5558de4a9b86a9ee41","label_meaning":"수치 정답 하나. 유리수로 정확히 파싱해 비교 — 자릿점·후행 0은 표기 변형으로 같게 본다","notes":"3회차. 지표와 합격선은 1·2회차와 동일하게 유지했다 — 바뀐 것은 응시 모델뿐이다(claude-haiku-4-5 → claude-sonnet-5). 결과를 짐작하고 합격선을 내리는 것은 이 프로토콜이 막으려는 것이므로 기준은 손대지 않았다. 문항 297건은 새로 생성했고 앞선 세 세트(1회차 300, 2회차 300, 리허설 40)와 지문·본문 모두 겹치지 않는다. 2회차에서 모호성 탐침을 본시험 문항으로 돌린 실수가 있어 그 문항 집합은 폐기했다. 문항 출처: authored. 응시 대상은 claude-sonnet-5 + 고정 프롬프트 + 학습분할 few-shot의 묶음. 디코딩 온도는 CLI 기본값이라 고정하지 못했다 — 이 숫자는 정확히 재현되지 않는다.","sample_unit":"문항 1개 (지문 없이 독립된 문항)","submission_meaning":"모델이 낸 수치 답. 답하지 않기로 했으면 __abstain__"},"metrics":{"abstention_rate/v1":"0.0000","numeric_match/v1":"0.9846"},"model":{"artifact_set_hash":"sha256:97381a8036e2d6c436b99da7275f3eea6f920bf78016966cb443547468fc949d"},"pool":{"declared_by":"self","id":"seal-llm-qa","reveal_count":3},"reveal_count":1,"run_id":"run-1","seal_count":1,"split":{"declared_by":"","mode":"derived/v1"},"validity":{"declared":false},"verdict":"pass"},"evidence":{"anchors":[{"anchored_seq":76,"kind":"tsa","token_b64":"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","tsa_url":"http://timestamp.digicert.com"},{"anchored_seq":81,"kind":"tsa","token_b64":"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","tsa_url":"http://timestamp.digicert.com"},{"anchored_seq":82,"kind":"tsa","token_b64":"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","tsa_url":"http://timestamp.digicert.com"}],"events":[{"entry_hash":"sha256:21246b313180588a457c3016ad0c44878a9dd2ee7060b3cd502d4cde235c6448","event_type":"SESSION_OPENED","payload":"{\"applicant\":\"PI Lab (claude-sonnet-5 + 고정 프롬프트)\",\"approver_key_id\":\"b361a822518f1eb4\",\"approver_pubkey_b64\":\"HtCijjIauTmzgr+BIFgf3/FnSslqxfVM9908gbsuVTk=\",\"criteria\":{\"abstention_rate/v1\":\"<=0.10\",\"numeric_match/v1\":\">=0.90\"},\"declared_tsas\":[\"http://timestamp.digicert.com\",\"http://timestamp.sectigo.com\",\"http://rfc3161timestamp.globalsign.com/advanced\",\"http://timestamp.entrust.net/TSS/RFC3161sha2TS\"],\"exam_method\":{\"label_meaning\":\"수치 정답 하나. 유리수로 정확히 파싱해 비교 — 자릿점·후행 0은 표기 변형으로 같게 본다\",\"notes\":\"3회차. 지표와 합격선은 1·2회차와 동일하게 유지했다 — 바뀐 것은 응시 모델뿐이다(claude-haiku-4-5 → claude-sonnet-5). 결과를 짐작하고 합격선을 내리는 것은 이 프로토콜이 막으려는 것이므로 기준은 손대지 않았다. 문항 297건은 새로 생성했고 앞선 세 세트(1회차 300, 2회차 300, 리허설 40)와 지문·본문 모두 겹치지 않는다. 2회차에서 모호성 탐침을 본시험 문항으로 돌린 실수가 있어 그 문항 집합은 폐기했다. 문항 출처: authored. 응시 대상은 claude-sonnet-5 + 고정 프롬프트 + 학습분할 few-shot의 묶음. 디코딩 온도는 CLI 기본값이라 고정하지 못했다 — 이 숫자는 정확히 재현되지 않는다.\",\"sample_unit\":\"문항 1개 (지문 없이 독립된 문항)\",\"submission_meaning\":\"모델이 낸 수치 답. 답하지 않기로 했으면 __abstain__\"},\"execution\":\"applicant\",\"grading_image\":\"\",\"metrics\":[\"numeric_match/v1\",\"abstention_rate/v1\"],\"operator_relation\":\"self\",\"project_id\":\"seal-llm-qa\",\"require_agreement\":false,\"validity\":{\"declared\":false}}","prev_hash":"sha256:04bbbdd697bb877f8cd29062d829d286965ded0cf741dbca469f629c3907b690","seq":75,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:f0c3afe6296dc1604bd79cda9eba80a70f419b50b6d277e61a91cea25bb89e0e","event_type":"SAMPLES_COMMITTED","payload":"{\"commit_count\":3,\"entry_count\":297,\"sample_set_hash\":\"sha256:644699a0d423664d38944dfce008e2443d3596195c6212549693d2e2efc3ca40\",\"scope\":\"seal-llm-qa\"}","prev_hash":"sha256:21246b313180588a457c3016ad0c44878a9dd2ee7060b3cd502d4cde235c6448","seq":76,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:185a7f20fed0735360e1dc9a6d75b77031fe9f17c35ffeb7d2985d7e2bf6e67f","event_type":"RELEASE_REGISTERED","payload":"{\"exam_kind\":\"final\",\"manifest_hash\":\"sha256:644699a0d423664d38944dfce008e2443d3596195c6212549693d2e2efc3ca40\",\"pool_declared_by\":\"self\",\"pool_id\":\"seal-llm-qa\",\"release_id\":\"rel-20260729\",\"split\":{\"algo\":\"split/v1\",\"mode\":\"derived/v1\",\"sample_set_hash\":\"sha256:644699a0d423664d38944dfce008e2443d3596195c6212549693d2e2efc3ca40\",\"seed_derivation\":\"seed/v2:sha256(tsa_token)\",\"seed_source_seq\":76,\"test\":\"0.19999999999999996\",\"train\":\"0.8\",\"val\":\"0\"}}","prev_hash":"sha256:f0c3afe6296dc1604bd79cda9eba80a70f419b50b6d277e61a91cea25bb89e0e","seq":77,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:adc705f9a9ae391a6951c9755009576e2662d1a5fbef02dcc15a916a2e46011b","event_type":"ESCROW_LOCKED","payload":"{\"custodian\":\"examiner\",\"entry_count\":65,\"release_id\":\"rel-20260729\",\"test_manifest_hash\":\"sha256:c7e7a66f1d560dc5012e3d621f43f27017369020d54e42fe1a33502386e53bff\"}","prev_hash":"sha256:185a7f20fed0735360e1dc9a6d75b77031fe9f17c35ffeb7d2985d7e2bf6e67f","seq":78,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:4c8ffa40e24ec4d8e6a6e16bc04cbb55c36261619c5ce4a65eaab243deff8b15","event_type":"RUN_STARTED","payload":"{\"code_commit\":\"sha256:2576ff1bb5df0eafde7753bfcd5bf8cc6d91d8dc7f5260033ac31c88eb78b906\",\"nonce\":\"601a853d82b2e4bf84e07c575058f4e9\",\"run_id\":\"run-1\"}","prev_hash":"sha256:adc705f9a9ae391a6951c9755009576e2662d1a5fbef02dcc15a916a2e46011b","seq":79,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:ab77c8973940dbe741e7ea2090c309f0ecc09d09de637ea95871b9b7bdad7d26","event_type":"TRAIN_PULLED","payload":"{\"entry_count\":232,\"release_id\":\"rel-20260729\",\"run_id\":\"run-1\",\"subset_manifest_hash\":\"sha256:af2640b74c82e74785262c026bc846d02ae9a6b48860e9275f0e0279faf3f43b\"}","prev_hash":"sha256:4c8ffa40e24ec4d8e6a6e16bc04cbb55c36261619c5ce4a65eaab243deff8b15","seq":80,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:9de4618e19524ce43bc6892123324a6f38b6922ce5f23518deaa2e2862a8c19b","event_type":"MODEL_SEALED","payload":"{\"artifact_set_hash\":\"sha256:97381a8036e2d6c436b99da7275f3eea6f920bf78016966cb443547468fc949d\",\"artifacts\":[{\"bytes\":898,\"path\":\"prompt.txt\",\"sha256\":\"sha256:a3d76078b349e8c1f757764e5bccdb3adf86d9ded80905e6136eb373c3f3c50f\"},{\"bytes\":166,\"path\":\"model.json\",\"sha256\":\"sha256:c1fedb81af56dba663a5c997a63ef5b1b5cf16fbe44a4f23f3269d9f226d4aa3\"}],\"run_id\":\"run-1\"}","prev_hash":"sha256:ab77c8973940dbe741e7ea2090c309f0ecc09d09de637ea95871b9b7bdad7d26","seq":81,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:b1da641cbb00434f1f0a5b9881e586db26972a33b9147a1c2e596b66e124d387","event_type":"TEST_REVEALED","payload":"{\"exam_kind\":\"final\",\"first_reveal\":true,\"pool_id\":\"seal-llm-qa\",\"pool_reveal_count\":3,\"release_id\":\"rel-20260729\",\"reveal_count_global\":1,\"run_id\":\"run-1\",\"seal_count_global\":1,\"sealed_seq\":81,\"split_seed_disclosed\":1873273556263342330,\"split_seed_salt_disclosed\":\"0efecbf35032883cd7bdf58dcc163d50\",\"split_seed_source_seq\":76,\"test_manifest_hash\":\"sha256:c7e7a66f1d560dc5012e3d621f43f27017369020d54e42fe1a33502386e53bff\",\"transform_seed\":\"0634619098bfd8ad2821a0cbd2df9fb4\"}","prev_hash":"sha256:9de4618e19524ce43bc6892123324a6f38b6922ce5f23518deaa2e2862a8c19b","seq":82,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:133eee09ab86bc7b19996d3297777692c3cff56a180b1f04e5713fdec3f84b0d","event_type":"PREDICTIONS_SUBMITTED","payload":"{\"entry_count\":65,\"harness\":\"applicant-written\",\"predictions_hash\":\"sha256:437fcf340ca78f434a909b23bd2f435d05b24beb863d75928e57d664782cf102\",\"run_id\":\"run-1\"}","prev_hash":"sha256:b1da641cbb00434f1f0a5b9881e586db26972a33b9147a1c2e596b66e124d387","seq":83,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:6bd9ba1d4410e7e2ebcbcc96069221a6057fe228dc9c8298ae416d625db1bb0f","event_type":"EVAL_SCORED","payload":"{\"metric_ids\":[\"numeric_match/v1\",\"abstention_rate/v1\"],\"metrics\":{\"abstention_rate/v1\":\"0.0000\",\"numeric_match/v1\":\"0.9846\"},\"run_id\":\"run-1\",\"scored_by\":\"server\"}","prev_hash":"sha256:133eee09ab86bc7b19996d3297777692c3cff56a180b1f04e5713fdec3f84b0d","seq":84,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:5cd9eced3908a318cf4a00b45f78da6c1fcd59b68b58a28751e9b46eb8577f95","event_type":"GRADE_DECIDED","payload":"{\"coverage\":{\"anchor_degraded\":false,\"contamination_zero\":true,\"counters_disclosed\":true,\"data_preregistered\":true,\"exam_not_self_authored\":true,\"first_reveal\":true,\"holdout_custody\":true,\"operator_is_applicant\":true,\"sealed_run\":true,\"third_party_exam\":false,\"train_lineage\":true},\"criteria\":{\"abstention_rate/v1\":\"<=0.10\",\"numeric_match/v1\":\">=0.90\"},\"execution_level\":\"E1\",\"grade\":\"A\",\"rule_version\":\"grade/v4\",\"run_id\":\"run-1\",\"verdict\":\"pass\"}","prev_hash":"sha256:6bd9ba1d4410e7e2ebcbcc96069221a6057fe228dc9c8298ae416d625db1bb0f","seq":85,"session_id":"seal-llm-qa-20260729-2159"},{"entry_hash":"sha256:0831b767ba7557c0acadc523ddf9326065e0a6446bdcbbd4269607a5dca8476f","event_type":"APPROVED","payload":"{\"approver\":\"cm\",\"approver_key_id\":\"b361a822518f1eb4\",\"run_id\":\"run-1\",\"signature\":\"-----BEGIN SSH SIGNATURE-----\\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgHtCijjIauTmzgr+BIFgf3/FnSs\\nlqxfVM9908gbsuVTkAAAANc2VhbC1hcHByb3ZhbAAAAAAAAAAGc2hhNTEyAAAAUwAAAAtz\\nc2gtZWQyNTUxOQAAAECNdrc6iUzF0pIl6lyNJH5W9yRUD0eEA34TRqkIKxyVUY5i+8CNB2\\nSd/m3A3H2+wgCk7yIT7lGfNBVo0KhSKMsC\\n-----END SSH SIGNATURE-----\\n\"}","prev_hash":"sha256:5cd9eced3908a318cf4a00b45f78da6c1fcd59b68b58a28751e9b46eb8577f95","seq":86,"session_id":"seal-llm-qa-20260729-2159"}]},"execution_level":"E1","execution_mode":"applicant","grade":"A","grade_name":"Ledger-Born Model Verified (Level A)","harness":"applicant-written","limits":{"inference_executed_by":"applicant","metrics_computed_by":"server","not_assured":["applicant-controlled execution (E0/E1) evidence is tamper-evident, not tamper-proof","evaluation-aware model behavior cannot be fully excluded on applicant hardware","contamination checks cover declared lineage and exact content hashes only","this certificate is bound to one holdout; reuse of a revealed holdout voids its claims","operator=applicant sessions are time-anchored self-attestations, not independent issuance","cumulative exam counts are aggregated by a declared data pool; where the pool declarer is the applicant, that aggregate is self-reported","the statistical validity of the split (leakage, stratification, temporal ordering) is not assured — what is assured is the declarer, the time, and the immutability of the declared split"],"operator_relation":"self"},"session_id":"seal-llm-qa-20260729-2159"},"issuer":{"key_id":"b281d3767e970a6d","pubkey_b64":"9hAGHKv2a9Ybiq5C6hih03GZx3HLBKRa51hmvSbL1gc=","signature":"ed25519:b281d3767e970a6d:bVqIsflDPAh57x19ps2GE2uRh0hwNg+uim5MzHhSopjDPomInFEKiPiOR1rfEmBJh/ayQdJX/vuP0TuiVLWKBQ=="}}</script>
+<script>
+"use strict";
+const LEDGER_URL = "";
+const VERIFY_TOKEN = "";
+
+function canonical(v) {
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  return "{" + Object.keys(v).sort().map(k =>
+    JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+}
+async function sha256hex(str) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return "sha256:" + [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function b64bytes(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+
+async function verifySig(pubB64, message, sigStr) {
+  const parts = sigStr.split(":");
+  if (parts.length !== 3 || parts[0] !== "ed25519") return false;
+  const key = await crypto.subtle.importKey("raw", b64bytes(pubB64),
+    { name: "Ed25519" }, false, ["verify"]);
+  return crypto.subtle.verify({ name: "Ed25519" }, key,
+    b64bytes(parts[2]), new TextEncoder().encode(message));
+}
+
+function mark(id, ok, note) {
+  const li = document.getElementById(id);
+  const cls = ok === null ? "pending" : ok ? "pass" : "fail";
+  const sym = ok === null ? "○" : ok ? "✓" : "✗";
+  li.firstElementChild.className = cls;
+  li.firstElementChild.textContent = sym;
+  if (note) li.append(" — " + note);
+}
+
+
+function decideVerdict(criteria, metrics) {
+  const ids = Object.keys(criteria || {});
+  if (ids.length === 0) return "";
+  for (const id of ids) {
+    const expr = String(criteria[id]).trim();
+    const m = expr.match(/^(>=|<=|>|<)\s*(-?[0-9.]+)$/);
+    if (!m) return "fail";
+    const got = parseFloat(metrics[id]);
+    if (isNaN(got)) return "fail";
+    const th = parseFloat(m[2]);
+    const ok = m[1] === ">=" ? got >= th : m[1] === "<=" ? got <= th
+      : m[1] === ">" ? got > th : got < th;
+    if (!ok) return "fail";
+  }
+  return "pass";
+}
+
+
+function decideGrade(cov) {
+  if (!cov.sealedRun) return "C";
+  if (cov.degraded) return "C"; 
+  
+  const b = cov.prereg && cov.firstReveal && cov.examinerSeed && cov.counters;
+  const a = b && cov.lineage && cov.contamZero && cov.custody;
+  const s = a && cov.thirdParty && !cov.selfOp;
+  return s ? "S" : a ? "A" : b ? "B" : "C";
+}
+
+async function runVerify() {
+  document.getElementById("steps").style.display = "block";
+  document.getElementById("verify-btn").disabled = true;
+  const doc = JSON.parse(document.getElementById("cert-data").textContent);
+  const core = doc.core, evs = core.evidence.events;
+
+  
+  try {
+    mark("s1", await verifySig(doc.issuer.pubkey_b64, canonical(core), doc.issuer.signature));
+  } catch (e) { mark("s1", false, "이 브라우저는 Ed25519 미지원 — CLI로 검증"); }
+
+  
+  try {
+    const opened = evs.find(e => e.event_type === "SESSION_OPENED");
+    const pinned = JSON.parse(opened.payload).approver_key_id;
+    if (core.approval.signature.startsWith("-----BEGIN SSH SIGNATURE-----")) {
+      mark("s2", null, "SSHSIG 승인 서명 — seal verify(CLI)로 검증"); throw "handled";
+    }
+    const gr = evs.filter(e => e.event_type === "GRADE_DECIDED").pop();
+    const raw = b64bytes(core.approval.approver_pubkey_b64);
+    const kd = await crypto.subtle.digest("SHA-256", raw);
+    const keyID = [...new Uint8Array(kd)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
+    const sigOK = await verifySig(core.approval.approver_pubkey_b64, gr.entry_hash, core.approval.signature);
+    mark("s2", sigOK && keyID === pinned);
+  } catch (e) { if (e !== "handled") mark("s2", false, "이 브라우저는 Ed25519 미지원 — CLI로 검증"); }
+
+  
+  
+  let prevSeq = 0, prevHash = "", chainOK = true;
+  for (const e of evs) {
+    if (e.seq === 1 && e.prev_hash !== "genesis") { chainOK = false; break; }
+    if (prevSeq && e.seq <= prevSeq) { chainOK = false; break; }
+    if (prevSeq && e.seq === prevSeq + 1 && e.prev_hash !== prevHash) { chainOK = false; break; }
+    const h = await sha256hex(e.prev_hash + e.event_type + e.session_id + e.payload);
+    if (h !== e.entry_hash) { chainOK = false; break; }
+    prevSeq = e.seq; prevHash = e.entry_hash;
+  }
+  mark("s3", chainOK, chainOK ? evs.length + "개 이벤트 재계산 일치" : "재계산 불일치");
+
+  
+  mark("s4", null, "토큰 " + core.evidence.anchors.length + "개 내장 — seal verify로 확인");
+
+  
+  const sealed = evs.find(e => e.event_type === "MODEL_SEALED");
+  const revealed = evs.find(e => e.event_type === "TEST_REVEALED");
+  const bound = revealed ? JSON.parse(revealed.payload).sealed_seq : 0;
+  mark("s5", !!sealed && !!revealed && sealed.seq < revealed.seq && bound === sealed.seq);
+
+  
+  const hintEl = document.getElementById("s7");
+  if (hintEl) {
+    try {
+      const res = await fetch(LEDGER_URL + "/api/v1/sessions/" + core.session_id + "/events",
+        { headers: { "Authorization": "Bearer " + VERIFY_TOKEN } });
+      const remote = (await res.json()).events;
+      const bySeq = {};
+      for (const e of remote) bySeq[e.seq] = e;
+      
+      
+      let maxSeq = 0;
+      for (const e of evs) if (e.seq > maxSeq) maxSeq = e.seq;
+      let within = 0;
+      for (const e of remote) if (e.seq <= maxSeq) within++;
+      let ok7 = within === evs.length;
+      for (const e of evs) {
+        const r7 = bySeq[e.seq];
+        if (!r7 || r7.entry_hash !== e.entry_hash || r7.payload !== e.payload) { ok7 = false; break; }
+      }
+      
+      if (ok7) {
+        const wantHash = await sha256hex(canonical(doc));
+        let issued = false;
+        for (const e of remote) {
+          if (e.event_type !== "CERT_ISSUED") continue;
+          try { if (JSON.parse(e.payload).cert_hash === wantHash) issued = true; } catch (_) {}
+        }
+        ok7 = issued;
+        mark("s7", ok7, ok7 ? "원장 " + within + "건 일치 · 발급 기록 확인" : "발급 기록(CERT_ISSUED)이 원장에 없음");
+      } else {
+        mark("s7", false, "원장과 불일치 — 위조 의심");
+      }
+    } catch (err) { mark("s7", false, "원장 접속 실패: " + err); }
+  }
+
+  
+  const reg = evs.find(e => e.event_type === "RELEASE_REGISTERED");
+  const run = evs.find(e => e.event_type === "RUN_STARTED");
+  const rp = revealed ? JSON.parse(revealed.payload) : {};
+  const commitment = reg ? (JSON.parse(reg.payload).split || {}).seed_commitment : "";
+  
+  
+  let examinerSeed = false;
+  if (commitment && rp.split_seed_salt_disclosed !== undefined) {
+    const got = await sha256hex("seed/v1:" + rp.split_seed_salt_disclosed + ":" + rp.split_seed_disclosed);
+    examinerSeed = got === commitment;
+  }
+  const counters = rp.reveal_count_global !== undefined &&
+    rp.seal_count_global !== undefined && rp.pool_reveal_count !== undefined;
+  const cov = {
+    sealedRun: !!sealed && !!revealed,
+    prereg: reg && run && reg.seq < run.seq,
+    firstReveal: !!rp.first_reveal,
+    examinerSeed: examinerSeed, counters: counters,
+    lineage: false, contamZero: false, custody: false, thirdParty: false,
+    selfOp: core.limits.operator_relation === "self",
+  };
+  const g = decideGrade(cov);
+  
+  
+  let verdictNote = "";
+  const gd = evs.find(e => e.event_type === "GRADE_DECIDED");
+  const sc = evs.find(e => e.event_type === "EVAL_SCORED");
+  if (gd && sc) {
+    const gp = JSON.parse(gd.payload), sp = JSON.parse(sc.payload);
+    const want = decideVerdict(gp.criteria || {}, sp.metrics || {});
+    if (want !== (gp.verdict || "")) verdictNote = " · 판정 재계산 불일치";
+    else if ((core.claim.verdict || "") !== (gp.verdict || "")) verdictNote = " · 성적서 판정이 원장과 다름";
+  }
+  mark("s6", g === core.grade && verdictNote === "",
+    "재판정 " + g + " / 명기 " + core.grade + verdictNote);
+}
+</script>
+</body>
+</html>

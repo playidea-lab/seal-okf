@@ -1,0 +1,32 @@
+name: check
+
+# 두 가지를 남의 도구와 우리 도구로 각각 확인한다.
+#
+#  1. OKF v0.2 conformance — 커뮤니티 validator(okf-skills, MIT)를 그대로 받아 쓴다.
+#     우리가 만든 검사기로 우리 번들을 통과시키는 것은 통과가 아니다.
+#  2. 번들 ↔ 성적서 일치 — 문서가 실물에서 갈라지면 실패한다.
+#
+# 성적서의 서명·해시사슬·TSA 검증은 여기서 하지 않는다. 그것은 검증기의 몫이고
+# 검증기는 아직 공개 배포되지 않았다 — README가 그 사실과 대안을 적어 둔다.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: OKF v0.2 conformance (community validator, --strict)
+        run: |
+          git clone --depth 1 https://github.com/scaccogatto/okf-skills.git /tmp/okf-skills
+          uv run /tmp/okf-skills/skills/validate/scripts/okf_validate.py . --strict
+
+      - name: Bundle matches the certificate it quotes
+        run: uv run tests/check_bundle.py
