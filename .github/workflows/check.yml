@@ -1,13 +1,15 @@
 name: check
 
-# 두 가지를 남의 도구와 우리 도구로 각각 확인한다.
+# Two checks: one with someone else's tool, one with ours.
 #
-#  1. OKF v0.2 conformance — 커뮤니티 validator(okf-skills, MIT)를 그대로 받아 쓴다.
-#     우리가 만든 검사기로 우리 번들을 통과시키는 것은 통과가 아니다.
-#  2. 번들 ↔ 성적서 일치 — 문서가 실물에서 갈라지면 실패한다.
+#  1. OKF v0.2 conformance — the community validator (okf-skills, MIT) is
+#     fetched and run as-is. Passing a checker we wrote ourselves is not
+#     passing.
+#  2. Bundle vs certificate — fails if the documents drift from the artifact.
 #
-# 성적서의 서명·해시사슬·TSA 검증은 여기서 하지 않는다. 그것은 검증기의 몫이고
-# 검증기는 아직 공개 배포되지 않았다 — README가 그 사실과 대안을 적어 둔다.
+# Signature, hash-chain and TSA verification of the certificate is not done
+# here: that is the verifier's job, and the verifier is not published yet.
+# The README says so, and says what to do instead.
 
 on:
   push:

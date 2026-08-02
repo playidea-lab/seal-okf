@@ -1,7 +1,7 @@
 ---
 type: Attested Computation
-title: LLM 수치응답 검수 (seal-llm-qa)
-description: 봉인된 모델이 1회용 시험지에 낸 수치 응답을 심사관 서버가 수탁 라벨로 채점한 값. 계약은 시험지 개봉 이전에 원장에 고정된다.
+title: LLM numeric-answer acceptance (seal-llm-qa)
+description: The score a sealed model achieved on a single-use test paper, computed by the examiner's server against escrowed labels. The contract is pinned to a ledger before the paper is revealed.
 tags: [acceptance, llm, attested, seal]
 runtime: seal
 parameters:
@@ -26,15 +26,15 @@ sources:
     last_modified: 2026-07-30
   - id: attestation-record
     resource: /attestations/llm-qa-20260729.md
-    title: 2026-07-29 검수의 attestation 기록 (성적서 포함)
+    title: The attestation this contract produced on 2026-07-29
     author: human:cm
     last_modified: 2026-07-29
 ---
 
 # Computation
 
-계약은 SQL이 아니라 **원장에 고정되는 선언**이다. 아래가 `SESSION_OPENED`
-시점에 박히고, 이후 누구도 바꿀 수 없다.[^seal-spec]
+The computation is not a query. It is a **declaration pinned to a ledger** at
+`SESSION_OPENED`, after which no party can change it.[^seal-spec]
 
 ```json
 {
@@ -56,46 +56,53 @@ sources:
 }
 ```
 
-`required_order`가 이 계산의 본체다. 모델 전체 파일의 지문(`MODEL_SEALED`)이
-시험지 개봉(`TEST_REVEALED`)보다 **먼저** 원장에 박히고, 두 사건 모두 RFC 3161
-공증 시각을 갖는다. 그래서 이 run 안에서 시험 데이터를 학습에 쓰는 것이
-구조적으로 불가능하다 — "안 했다"는 약속이 아니라 "할 수 없었다"는 기록이다.
+`required_order` is the substance of this computation. The fingerprint of every
+file in the model lands on the ledger (`MODEL_SEALED`) **before** the test
+inputs are released (`TEST_REVEALED`), and both events carry an RFC 3161
+timestamp. Within this run, training on the test data is therefore not something
+anyone promises not to do — it is something the record shows could not have
+happened.
 
 # What the attester checks
 
-`/attesters/seal_verify.py`는 receipt의 성적서를 받아 **여섯 단계**를 재계산한다.
-LLM은 개입하지 않으며 발급자 서버도 필요 없다.
+[`/attesters/seal_verify.py`](/attesters/seal_verify.py) takes the certificate
+named in the receipt and recomputes **six steps**. No LLM is involved and the
+issuer's server is not contacted.
 
-| # | 확인하는 것 |
+| # | what it establishes |
 |---|---|
-| 1 | 발급자 서명 — 성적서 내용이 발급 후 바뀌지 않았다 |
-| 2 | 승인 서명 — 세션 개설 때 고정된 키로 서명됐다 |
-| 3 | 해시 사슬 — 사건이 빠지거나 끼워지지 않았다 |
-| 4 | 제3자 공증 — 봉인·개봉 시각이 TSA의 서명이다 |
-| 5 | 순서 불변식 — **봉인이 개봉보다 먼저였다** |
-| 6 | 등급 재판정 — 표시된 등급이 원장 내용과 맞다 |
+| 1 | issuer signature — the certificate has not changed since issuance |
+| 2 | approver signature — signed with the key pinned when the session opened |
+| 3 | hash chain — no event was dropped or inserted |
+| 4 | third-party timestamp — the seal and reveal times are a TSA's statement, not ours |
+| 5 | ordering invariant — **the seal came before the reveal** |
+| 6 | grade re-decision — the stated grade follows from what the ledger holds |
 
-여기에 이 개념 고유의 대조가 하나 더 붙는다: 성적서가 싣고 있는
-`metrics`·`criteria`·`exam_method_hash`가 위 `# Computation` 선언과 **같아야**
-한다. 다르면 계약이 아닌 것을 실행한 것이다.
+Two checks specific to this concept follow: the `metrics`, `criteria` and
+`exam_method_hash` on the certificate must equal the declaration above, and the
+value the caller is about to display must equal the certificate's — read from
+the certificate, not taken from the receipt's own numbers.
 
-# Why this is not the same as SQL equality
+# Why this is not SQL equality
 
-OKF의 기본 attester는 "실행된 것 == 선언된 것"을 본다. 그 비교는 **선언이 언제
-고정됐는지를 묻지 않는다.** 결과를 본 뒤 계산식을 고치고 "이게 원래 우리
-계산"이라고 해도, git은 재작성 가능하고 번들에는 서명이 없으므로 잡히지 않는다.
+OKF's stock attester asks whether the executed thing equals the declared thing.
+It does not ask **when the declaration was fixed**. Look at the result, edit the
+computation, claim it was always the sanctioned one: git history can be
+rewritten and a bundle carries no signature, so the comparison still passes.
 
-`runtime: seal`이 더하는 것이 그것이다 — 선언의 **시점**이 제3자 공증과 함께
-원장에 박혀 있다. 이 검수에서 계약은 시험지 개봉보다 앞섰고, 그 순서는
-성적서 파일 한 장만으로 재확인된다.
+That gap is what `runtime: seal` closes. Here the declaration's **timing** is on
+a ledger, witnessed by a third party. In this examination the contract preceded
+the reveal, and that ordering is re-checkable from the certificate file alone.
 
 # Known limits
 
-- `operator_relation: self` — 출제자와 응시자가 같은 조직이므로 이 계약으로
-  받을 수 있는 최고 등급은 **A**다. S는 제3자 출제를 요구한다.
-- 이 계약은 **한 시험지에 결박**된다. 시험지가 재사용되면 `first_reveal: false`가
-  성적서에 표시되고 등급이 내려간다.
-- 평가 인지 모델 거동(시험임을 감지해 다르게 답하기)은 이 절차로 배제되지 않는다.
-  성적서가 그 한계를 명시적으로 싣는다.
+- `operator_relation: self` — the examiner and the applicant are the same
+  organisation, so the highest grade reachable under this contract is **A**.
+  S requires a third party to author the exam.
+- The contract is **bound to one test paper**. If the paper is reused, the
+  certificate says `first_reveal: false` and the grade drops.
+- Evaluation-aware model behaviour — a model that detects it is being tested —
+  is not excluded by this procedure. The certificate carries that limit on its
+  face rather than in a footnote.
 
 [^seal-spec]: SEAL Protocol 0.2 — tag v0.2, content hash sha256:7091a5f4…6097

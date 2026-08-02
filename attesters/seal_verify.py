@@ -3,27 +3,30 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""runtime: seal 의 attester — receipt를 받아 verdict를 돌려준다.
+"""The attester for `runtime: seal` — takes a receipt, returns a verdict.
 
-결정론적이고, LLM이 개입하지 않으며, 소비자 측에서 돈다 (OKF v0.2 §10.2).
-발급자 서버는 필요 없다. 네트워크도 필요 없다.
+Deterministic, no LLM, runs consumer-side (OKF v0.2 §10.2). The issuer's server
+is not contacted and no network is needed.
 
-세 가지를 본다.
+It looks at three things.
 
-1. **성적서 자체**  — `seal verify`의 여섯 단계(발급자 서명·승인 서명·해시 사슬·
-   제3자 공증·순서 불변식·등급 재판정). 여기서 순서 불변식이 "봉인이 개봉보다
-   먼저였다"를 확인한다.
-2. **계약 일치**    — 성적서가 싣고 있는 지표·합격선·시험 방법 해시가 개념의
-   `# Computation` 선언과 같은가. 다르면 계약이 아닌 것을 실행한 것이다.
-3. **receipt 충실** — 호출자가 표시하려는 값이 성적서의 값과 같은가. 값은
-   성적서에서 다시 읽으며, receipt가 주장하는 숫자를 믿지 않는다.
+1. **The certificate** — the six steps of `seal verify`: issuer signature,
+   approver signature, hash chain, third-party timestamp, ordering invariant,
+   grade re-decision. The ordering step is what establishes that the seal came
+   before the reveal.
+2. **Contract match** — the metrics, pass bars and exam-method hash the
+   certificate carries must equal the concept's `# Computation` declaration.
+   If they differ, something other than the contract was executed.
+3. **Receipt fidelity** — the value the caller is about to display must equal
+   the certificate's. Values are re-read from the certificate; the numbers the
+   receipt asserts are not trusted.
 
-`seal` 바이너리가 없으면 **실패**한다. 검증할 수 없는 것을 통과로 처리하면
-이 파일이 존재하는 이유가 없어진다.
+If the `seal` binary is missing this **fails**. Treating "cannot verify" as
+"verified" would remove the reason this file exists.
 
-사용:
+Usage:
     uv run attesters/seal_verify.py --concept computations/llm-qa-acceptance.md \\
-        --receipt receipt.json [--cert references/certs/<파일>.json]
+        --receipt receipt.json [--cert references/certs/<file>.json]
 """
 from __future__ import annotations
 
@@ -44,7 +47,7 @@ def fail(reason: str, detail: str = "") -> dict:
 
 
 def contract_of(concept: Path) -> dict | None:
-    """개념 본문의 `# Computation` 펜스에서 계약 JSON을 꺼낸다."""
+    """Pull the contract JSON out of the concept's `# Computation` fence."""
     text = concept.read_text(encoding="utf-8")
     m = re.search(r"^# Computation\s*$(.*?)^# ", text, re.M | re.S)
     section = m.group(1) if m else text.split("# Computation", 1)[-1]
@@ -58,11 +61,11 @@ def contract_of(concept: Path) -> dict | None:
 
 
 def run_seal_verify(cert: Path) -> tuple[bool, str]:
-    """성적서 여섯 단계를 재계산한다. 원장 대조(7단계)는 토큰이 필요하므로 선택이다."""
+    """Recompute the certificate's six steps. The ledger cross-check (step 7) needs a token and is optional."""
     binary = shutil.which("seal")
     if binary is None:
-        return False, "seal 바이너리를 찾을 수 없다 (PATH 확인)"
-    proc = subprocess.run(  # noqa: S603 - 고정된 인자, 셸 없음
+        return False, "seal binary not found (check PATH)"
+    proc = subprocess.run(  # noqa: S603 - fixed argv, no shell
         [binary, "verify", str(cert)],
         capture_output=True,
         text=True,
@@ -73,62 +76,63 @@ def run_seal_verify(cert: Path) -> tuple[bool, str]:
 
 def attest(concept: Path, receipt: dict, cert: Path) -> dict:
     if not cert.exists():
-        return fail("성적서 없음", str(cert))
+        return fail("certificate not found", str(cert))
 
     ok, output = run_seal_verify(cert)
     if not ok:
-        return fail("성적서 검증 실패", output)
+        return fail("certificate verification failed", output)
 
     contract = contract_of(concept)
     if contract is None:
-        return fail("개념에서 계약 선언을 읽지 못함", str(concept))
+        return fail("could not read the contract declaration from the concept", str(concept))
 
     core = json.loads(cert.read_text(encoding="utf-8"))["core"]
     claim = core["claim"]
 
-    # ② 계약 일치 — 실행된 것이 선언된 계약인가.
+    # (2) contract match — was the declared contract the thing executed?
     declared_metrics = sorted(contract.get("metrics", []))
     actual_metrics = sorted(claim.get("metrics", {}).keys())
     if declared_metrics != actual_metrics:
-        return fail("지표 불일치", f"선언 {declared_metrics} vs 성적서 {actual_metrics}")
+        return fail("metrics mismatch", f"declared {declared_metrics} vs certificate {actual_metrics}")
 
     if contract.get("criteria") != claim.get("criteria"):
-        return fail("합격 기준 불일치",
-                    f"선언 {contract.get('criteria')} vs 성적서 {claim.get('criteria')}")
+        return fail("criteria mismatch",
+                    f"declared {contract.get('criteria')} vs certificate {claim.get('criteria')}")
 
     declared_method = contract.get("exam_method_hash")
     actual_method = (claim.get("exam_method") or {}).get("hash")
     if declared_method and declared_method != actual_method:
-        return fail("시험 방법 선언 불일치", f"{declared_method} vs {actual_method}")
+        return fail("exam-method declaration mismatch", f"{declared_method} vs {actual_method}")
 
     declared_rel = contract.get("operator_relation")
     actual_rel = (core.get("limits") or {}).get("operator_relation")
     if declared_rel and declared_rel != actual_rel:
-        return fail("발급 관계 불일치", f"{declared_rel} vs {actual_rel}")
+        return fail("operator relation mismatch", f"{declared_rel} vs {actual_rel}")
 
-    # 순서 요구는 성적서의 사건 목록으로 확인한다. seal verify가 이미 순서
-    # 불변식을 보지만, 계약이 요구한 사건이 실제로 다 있는지는 여기서 본다.
+    # Ordering is checked against the certificate's event list. seal verify
+    # already asserts the invariant; what this adds is that every event the
+    # contract requires is actually present.
     seen = [e["event_type"] for e in core["evidence"]["events"]]
     pos = {t: i for i, t in enumerate(seen)}
     required = contract.get("required_order", [])
     missing = [t for t in required if t not in pos]
     if missing:
-        return fail("계약이 요구한 사건 누락", ", ".join(missing))
+        return fail("an event the contract requires is missing", ", ".join(missing))
     order = [pos[t] for t in required]
     if order != sorted(order):
-        return fail("계약이 요구한 순서와 다름", " → ".join(required))
+        return fail("order differs from what the contract requires", " → ".join(required))
 
-    # ③ receipt 충실 — 값은 성적서에서 다시 읽는다.
+    # (3) receipt fidelity — values are re-read from the certificate.
     for key, want in (receipt.get("metrics") or {}).items():
         got = claim.get("metrics", {}).get(key)
         if str(got) != str(want):
-            return fail("receipt 값이 성적서와 다름", f"{key}: receipt {want} vs 성적서 {got}")
+            return fail("receipt value disagrees with the certificate", f"{key}: receipt {want} vs certificate {got}")
     for key, path in (("verdict", ("claim", "verdict")), ("grade", (None, "grade"))):
         if key not in receipt:
             continue
         got = claim.get("verdict") if path[0] else core.get("grade")
         if str(receipt[key]) != str(got):
-            return fail(f"receipt {key}가 성적서와 다름", f"{receipt[key]} vs {got}")
+            return fail(f"receipt {key} disagrees with the certificate", f"{receipt[key]} vs {got}")
 
     return {
         "verdict": VERDICT_PASS,
@@ -147,7 +151,7 @@ def main() -> int:
     ap.add_argument("--concept", required=True, type=Path)
     ap.add_argument("--receipt", required=True, type=Path)
     ap.add_argument("--cert", type=Path,
-                    help="성적서 경로 (생략 시 receipt의 cert_path를 쓴다)")
+                    help="certificate path (defaults to the receipt's cert_path)")
     args = ap.parse_args()
 
     receipt = json.loads(args.receipt.read_text(encoding="utf-8"))

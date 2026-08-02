@@ -1,3 +1,4 @@
-# 성적서
+# Certificates
 
-* [seal-llm-qa-20260729-2159-cert.json](seal-llm-qa-20260729-2159-cert.json) - 2026-07-29 검수의 성적서 원본 (등급 A, 사건 12건, TSA 토큰 3개 내장).
+* [seal-llm-qa-20260729-2159-cert.json](seal-llm-qa-20260729-2159-cert.json) - The 2026-07-29 certificate (grade A, 12 ledger events, 3 RFC 3161 tokens embedded).
+* [seal-llm-qa-cert.html](seal-llm-qa-cert.html) - The same certificate as a page that verifies itself in a browser, offline.

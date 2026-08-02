@@ -1,3 +1,3 @@
-# Attestation 기록
+# Attestation records
 
-* [seal-llm-qa 2026-07-29 검수](llm-qa-20260729.md) - 등급 A · 합격 · 봉인(81)이 개봉(82)보다 먼저였음이 제3자 공증과 함께 남아 있다.
+* [seal-llm-qa 2026-07-29](llm-qa-20260729.md) - Grade A, pass, and the record that the seal (81) preceded the reveal (82) under a third-party timestamp.

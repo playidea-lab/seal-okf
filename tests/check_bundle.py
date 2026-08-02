@@ -3,18 +3,18 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""번들이 자기가 인용한 성적서와 어긋나지 않는지 검사한다.
+"""Check that the bundle has not drifted from the certificate it quotes.
 
-**`seal` 바이너리 없이 돈다.** 서명·해시사슬·TSA 검증은 검증기의 몫이고
-(`attesters/seal_verify.py`), 여기서는 그것 없이도 확인할 수 있는 것만 본다:
-문서가 말하는 값이 성적서 안의 값과 같은가.
+**Runs without the `seal` binary.** Signatures, the hash chain and the TSA
+tokens are the verifier's job (`attesters/seal_verify.py`); this checks only
+what needs nothing of ours: do the documents say what the certificate says?
 
-이 검사가 필요한 이유는 단순하다. 번들은 실물에서 파생된 문서 셋이고, 사람이
-문서를 고치다 실물과 갈라지는 것이 이 부류에서 가장 흔한 사고다. 갈라진 문서는
-"실행되지 않은 것을 실행됐다고 말하는" 상태이고, 그것은 이 번들이 반대하려는
-바로 그 상태다.
+The reason is plain. The bundle is a set of documents derived from a real
+artifact, and a person editing documents away from that artifact is the most
+common accident of this kind. A drifted document is one that claims a run
+happened the way it did not — the exact state this bundle argues against.
 
-실행:  uv run tests/check_bundle.py
+Run:  uv run tests/check_bundle.py
 """
 from __future__ import annotations
 
@@ -41,17 +41,17 @@ def frontmatter(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
     m = re.match(r"^---\n(.*?)\n---\n", text, re.S)
     if not m:
-        fail(f"{path.name}: frontmatter가 없다")
+        fail(f"{path.name}: no frontmatter")
         return {}
     return yaml.safe_load(m.group(1)) or {}
 
 
 def contract(path: Path) -> dict:
-    """개념 본문의 `# Computation` 펜스에서 계약 JSON을 꺼낸다."""
+    """Pull the contract JSON out of the concept's `# Computation` fence."""
     text = path.read_text(encoding="utf-8")
     m = re.search(r"```json\s*(.*?)```", text, re.S)
     if not m:
-        fail(f"{path.name}: `# Computation` json 펜스가 없다")
+        fail(f"{path.name}: no `# Computation` json fence")
         return {}
     return json.loads(m.group(1))
 
@@ -61,34 +61,34 @@ def main() -> int:
     core = doc["core"]
     claim = core["claim"]
 
-    # ① 계약이 성적서와 같은 시험을 가리키는가.
+    # (1) does the contract point at the same examination as the certificate?
     c = contract(CONCEPT)
     if sorted(c.get("metrics", [])) != sorted(claim["metrics"].keys()):
-        fail(f"지표 불일치: 계약 {sorted(c.get('metrics', []))} vs 성적서 {sorted(claim['metrics'])}")
+        fail(f"metrics mismatch: contract {sorted(c.get('metrics', []))} vs certificate {sorted(claim['metrics'])}")
     if c.get("criteria") != claim.get("criteria"):
-        fail(f"합격 기준 불일치: 계약 {c.get('criteria')} vs 성적서 {claim.get('criteria')}")
+        fail(f"criteria mismatch: contract {c.get('criteria')} vs certificate {claim.get('criteria')}")
     declared_method = c.get("exam_method_hash")
     actual_method = (claim.get("exam_method") or {}).get("hash")
     if declared_method != actual_method:
-        fail(f"시험 방법 해시 불일치: {declared_method} vs {actual_method}")
+        fail(f"exam-method hash mismatch: {declared_method} vs {actual_method}")
     if c.get("operator_relation") != core["limits"]["operator_relation"]:
-        fail("발급 관계 불일치")
+        fail("operator relation mismatch")
 
-    # ② 계약이 요구한 순서가 성적서의 사건 순서와 맞는가.
-    #    봉인이 개봉보다 먼저라는 것이 이 프로토콜의 전부다.
+    # (2) does the order the contract requires match the certificate's events?
+    #     That the seal precedes the reveal is the whole of this protocol.
     pos = {e["event_type"]: e["seq"] for e in core["evidence"]["events"]}
     prev = -1
     for name in c.get("required_order", []):
         if name not in pos:
-            fail(f"계약이 요구한 사건이 성적서에 없다: {name}")
+            fail(f"an event the contract requires is absent from the certificate: {name}")
             continue
         if pos[name] <= prev:
-            fail(f"계약이 요구한 순서와 다름: {name}")
+            fail(f"order differs from what the contract requires: {name}")
         prev = pos[name]
     if pos.get("MODEL_SEALED", 0) >= pos.get("TEST_REVEALED", 0):
-        fail("성적서에서 봉인이 개봉보다 먼저가 아니다")
+        fail("in the certificate the seal does not precede the reveal")
 
-    # ③ attestation 기록이 이 성적서를 가리키는가.
+    # (3) does the attestation record point at this certificate?
     rec = frontmatter(RECORD)
     for field, want in (
         ("cert_id", core["cert_id"]),
@@ -99,27 +99,27 @@ def main() -> int:
         ("revealed_seq", pos.get("TEST_REVEALED")),
     ):
         if str(rec.get(field)) != str(want):
-            fail(f"attestation 기록의 {field}: {rec.get(field)!r} ≠ 성적서 {want!r}")
+            fail(f"attestation record {field}: {rec.get(field)!r} != certificate {want!r}")
 
-    # ④ 번들 상대 경로가 실제로 있는가. 없는 경로를 가리키는 문서는
-    #    읽는 쪽에서 우리 주장을 그만큼 깎는다.
+    # (4) do bundle-relative paths resolve? A document pointing at nothing
+    #     costs the reader exactly as much trust as it saves us effort.
     for md in ROOT.rglob("*.md"):
         if ".git" in md.parts:
             continue
         for ref in re.findall(r"^\s*(?:resource|computation):\s*(/\S+)\s*$",
                               md.read_text(encoding="utf-8"), re.M):
             if not (ROOT / ref.lstrip("/")).exists():
-                fail(f"{md.relative_to(ROOT)}: 없는 경로 {ref}")
+                fail(f"{md.relative_to(ROOT)}: path does not exist: {ref}")
 
     if failures:
-        print("✗ 번들이 인용한 성적서와 어긋난다\n")
+        print("x the bundle disagrees with the certificate it quotes\n")
         for f in failures:
             print("  -", f)
         return 1
-    print("✓ 번들과 성적서가 일치한다")
+    print("ok  bundle matches the certificate")
     print(f"  {core['cert_id']}")
-    print(f"  등급 {core['grade']} · {claim['verdict']} · "
-          f"봉인 {pos['MODEL_SEALED']} → 개봉 {pos['TEST_REVEALED']}")
+    print(f"    grade {core['grade']} - {claim['verdict']} - "
+          f"sealed {pos['MODEL_SEALED']} -> revealed {pos['TEST_REVEALED']}")
     return 0
 
 

@@ -1,3 +1,3 @@
 # Skills
 
-* [Attested Computation을 SEAL로 실행하기](run-with-seal.md) - `runtime: seal` 개념의 executor. 계약 고정 → 봉인 → 개봉 → 채점 → 사람 승인 → 성적서.
+* [Running an Attested Computation with SEAL](run-with-seal.md) - The executor for `runtime: seal`: pin the contract, seal, reveal, score, human approval, certificate.
